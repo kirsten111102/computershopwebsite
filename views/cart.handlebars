@@ -1,0 +1,48 @@
+<section class="shop-page main_content">
+  <div class="shop-heading">
+    <div><span class="eyebrow">YOUR CART</span><h1>Shopping cart</h1></div>
+    <a class="reset-link" href="/products">Continue shopping</a>
+  </div>
+  {{#each notices}}<p class="error-message">{{this}}</p>{{/each}}
+
+  {{#if cart.lines.length}}
+  <div class="cart-layout">
+    <div class="cart-lines">
+      {{#each cart.lines}}
+      <article class="cart-line">
+        <img src="{{this.image}}" alt="{{this.name}}" loading="lazy">
+        <div class="cart-line-info">
+          <span class="product-category">{{this.category}}</span>
+          <h2>{{this.name}}</h2>
+          <p>{{this.brand}} · {{this.unitLabel}} each</p>
+          <p class="stock-hint">Up to {{this.maxQty}} per order</p>
+        </div>
+        <form class="qty-form" action="/cart/update" method="POST">
+          <input type="hidden" name="productId" value="{{this.id}}">
+          <label class="sr-only" for="qty-{{this.id}}">Quantity for {{this.name}}</label>
+          <input id="qty-{{this.id}}" type="number" name="quantity" value="{{this.quantity}}" min="0" max="{{this.maxQty}}" inputmode="numeric">
+          <button class="secondary-button" type="submit">Update</button>
+        </form>
+        <strong class="cart-line-total">{{this.lineTotalLabel}}</strong>
+        <form action="/cart/remove" method="POST"><input type="hidden" name="productId" value="{{this.id}}"><button class="link-button danger-link" type="submit">Remove</button></form>
+      </article>
+      {{/each}}
+    </div>
+
+    <aside class="cart-summary" aria-label="Order summary">
+      <h2>Order summary</h2>
+      <dl>
+        <div><dt>Items</dt><dd>{{cart.count}}</dd></div>
+        <div><dt>Subtotal</dt><dd>{{cart.subtotalLabel}}</dd></div>
+        <div><dt>Shipping</dt><dd>Free</dd></div>
+        <div class="summary-total"><dt>Total</dt><dd>{{cart.totalLabel}}</dd></div>
+      </dl>
+      <a class="primary-button" href="/checkout">Proceed to checkout</a>
+      {{#unless isAuthenticated}}<p class="muted">You will be asked to log in or create an account at checkout. Your cart is kept.</p>{{/unless}}
+      <form action="/cart/clear" method="POST" onsubmit="return confirm('Remove every item from your cart?')"><button class="link-button" type="submit">Empty cart</button></form>
+    </aside>
+  </div>
+  {{else}}
+  <div class="empty-state shop-empty"><p>Your cart is empty.</p><a class="primary-button" href="/products">Browse products</a></div>
+  {{/if}}
+</section>

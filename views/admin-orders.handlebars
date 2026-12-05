@@ -1,0 +1,52 @@
+<section class="admin-shell main_content">
+  <div class="admin-heading">
+    <div><span class="eyebrow">ADMINISTRATION</span>
+      <h1>Order management</h1>
+      <p>Newest orders appear first. Use the date filter and pagination to find an order.</p>
+    </div><a class="reset-link" href="/admin">Back to dashboard</a>
+  </div>
+  <form class="order-filters" method="GET" action="/admin/orders">
+    <label>Date range<select name="range">
+        <option value="all" {{#if (eq range 'all' )}}selected{{/if}}>All time</option>
+        <option value="today" {{#if (eq range 'today' )}}selected{{/if}}>Today</option>
+        <option value="yesterday" {{#if (eq range 'yesterday' )}}selected{{/if}}>Yesterday</option>
+        <option value="week" {{#if (eq range 'week' )}}selected{{/if}}>This week</option>
+        <option value="month" {{#if (eq range 'month' )}}selected{{/if}}>This month</option>
+        <option value="custom" {{#if (eq range 'custom' )}}selected{{/if}}>Custom range</option>
+      </select></label>
+    <label>Start date<input type="date" name="start" value="{{start}}"></label>
+    <label>End date<input type="date" name="end" value="{{end}}"></label>
+    <button class="primary-button" type="submit">Filter orders</button>
+  </form>
+  <div class="order-table-wrap">
+    <table class="order-table">
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Buyer</th>
+          <th>Date</th>
+          <th>Items</th>
+          <th>Total</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each orders}}<tr>
+          <td><strong>{{this.orderNumber}}</strong>{{#if this.discountCode}}<small>Coupon:
+              {{this.discountCode}}</small>{{/if}}</td>
+          <td>{{this.buyerName}}<small>{{this.buyerEmail}}</small></td>
+          <td>{{this.dateLabel}}</td>
+          <td>{{this.itemSummary}}</td>
+          <td><strong>{{this.totalLabel}}</strong></td>
+          <td><span class="status-pill status-{{this.status}}">{{this.status}}</span></td>
+        </tr>{{else}}<tr>
+          <td colspan="6" class="empty-state">No orders found for this date range.</td>
+        </tr>{{/each}}
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination admin-pagination"><span>{{totalOrders}} orders · Page {{page}} of {{totalPages}}</span>{{#if
+    previousUrl}}<a href="{{previousUrl}}">Previous</a>{{/if}}{{#each pageNumbers}}<a href="{{this.url}}"
+      class="{{#if this.active}}active{{/if}}">{{this.number}}</a>{{/each}}{{#if nextUrl}}<a
+      href="{{nextUrl}}">Next</a>{{/if}}</div>
+</section>

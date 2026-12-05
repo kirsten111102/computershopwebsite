@@ -33,7 +33,5 @@ function socialLogin(provider, options) {
 
 router.get('/auth/google', socialLogin('google', { scope: ['profile', 'email'], state: true, session: false }));
 router.get('/auth/google/callback', passport.authenticate('google', { failureRedirect: '/login?error=social', session: false }), controller.socialCallback);
-router.get('/auth/facebook', socialLogin('facebook', { scope: ['email'], state: true, session: false }));
-router.get('/auth/facebook/callback', passport.authenticate('facebook', { failureRedirect: '/login?error=social', session: false }), controller.socialCallback);
 
 module.exports = router;

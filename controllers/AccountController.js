@@ -28,6 +28,22 @@ const hashToken = (token) => crypto.createHash('sha256').update(token).digest('h
 const appUrl = (req) => (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
 const isAdminEmail = (email) => Boolean(process.env.ADMIN_EMAIL) && normalizeEmail(process.env.ADMIN_EMAIL) === normalizeEmail(email);
 
+// Best-effort event publishing keeps account creation independent from notification delivery.
+async function publishAccountEvent(event) {
+  const base = process.env.EVENT_SERVICE_URL;
+  if (!base) return;
+  try {
+    await fetch(`${base}/events`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(event),
+      signal: AbortSignal.timeout(1500)
+    });
+  } catch (error) {
+    console.error('Account event could not be queued:', error.message);
+  }
+}
+
 function renderProfile(res, account, extra = {}) {
   return res.render('profile', {
     account: safeAccount(account),
@@ -77,6 +93,7 @@ exports.register = async (req, res, next) => {
     account.passwordResetTokenHash = hashToken(rawToken);
     account.passwordResetExpires = Date.now() + 60 * 60 * 1000;
     await account.save();
+    void publishAccountEvent({ type: 'customer.registered', email: account.email, accountId: account._id.toString() });
 
     const link = `${appUrl(req)}/set-password/${rawToken}`;
     const sent = await sendMail({
@@ -108,8 +125,10 @@ exports.login = async (req, res, next) => {
         layout: 'loginlayout', error: 'Invalid email or password.', values: { email }, returnTo: returnTo || '/'
       });
     }
+    const guestCart = req.session.cart;
     req.session.regenerate((err) => {
       if (err) return next(err);
+      if (guestCart) req.session.cart = guestCart;
       req.session.accountId = account._id.toString();
       req.session.save((saveErr) => {
         if (saveErr) return next(saveErr);
@@ -329,8 +348,10 @@ exports.setPassword = async (req, res, next) => {
 exports.socialCallback = async (req, res, next) => {
   try {
     if (!req.user || !req.user.isActive) return res.redirect('/login?error=social');
+    const guestCart = req.session.cart;
     req.session.regenerate((err) => {
       if (err) return next(err);
+      if (guestCart) req.session.cart = guestCart;
       req.session.accountId = req.user._id.toString();
       req.session.save((saveErr) => saveErr ? next(saveErr) : res.redirect(req.user.role === 'admin' ? '/admin' : '/profile'));
     });

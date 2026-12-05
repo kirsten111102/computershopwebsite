@@ -1,33 +1,14 @@
 <div class="account-page main_content">
-  <div class="account-heading">
-    <div><span class="eyebrow">YOUR ACCOUNT</span>
-      <h1>Edit delivery address</h1>
-      <p>Update the information for this saved address.</p>
-    </div>
-  </div>
+  <div class="account-heading"><div><span class="eyebrow">YOUR ACCOUNT</span><h1>Edit delivery address</h1><p>Update the information for this saved address.</p></div></div>
   <section class="account-panel">
     <form action="/profile/addresses/{{address._id}}/edit" method="POST" class="account-form">
-      <div class="form-row">
-        <div><label for="label">Address label</label><input id="label" name="label" value="{{address.label}}"></div>
-        <div><label for="recipientName">Recipient name</label><input id="recipientName" name="recipientName"
-            value="{{address.recipientName}}" required></div>
-      </div>
+      <div class="form-row"><div><label for="label">Address label</label><input id="label" name="label" value="{{address.label}}"></div><div><label for="recipientName">Recipient name</label><input id="recipientName" name="recipientName" value="{{address.recipientName}}" required></div></div>
       <label for="phone">Phone</label><input id="phone" name="phone" type="tel" value="{{address.phone}}">
       <label for="street">Street address</label><input id="street" name="street" value="{{address.street}}" required>
-      <div class="form-row">
-        <div><label for="ward">Ward</label><input id="ward" name="ward" value="{{address.ward}}"></div>
-        <div><label for="district">District</label><input id="district" name="district" value="{{address.district}}">
-        </div>
-      </div>
-      <div class="form-row">
-        <div><label for="city">City / Province</label><input id="city" name="city" value="{{address.city}}" required>
-        </div>
-        <div><label for="country">Country</label><input id="country" name="country" value="{{address.country}}"></div>
-      </div>
-      <label class="checkbox-label"><input type="checkbox" name="isDefault" {{#if address.isDefault}}checked{{/if}}> Set
-        as default address</label>
-      <div class="form-row form-actions"><button class="primary-button" type="submit">Save address</button><a
-          href="/profile">Cancel</a></div>
+      <div class="form-row"><div><label for="ward">Ward</label><input id="ward" name="ward" value="{{address.ward}}"></div><div><label for="district">District</label><input id="district" name="district" value="{{address.district}}"></div></div>
+      <div class="form-row"><div><label for="city">City / Province</label><input id="city" name="city" value="{{address.city}}" required></div><div><label for="country">Country</label><input id="country" name="country" value="{{address.country}}"></div></div>
+      <label class="checkbox-label"><input type="checkbox" name="isDefault" {{#if address.isDefault}}checked{{/if}}> Set as default address</label>
+      <div class="form-row form-actions"><button class="primary-button" type="submit">Save address</button><a href="/profile">Cancel</a></div>
     </form>
   </section>
 </div>

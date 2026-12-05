@@ -1,0 +1,27 @@
+<section class="shop-page main_content">
+  <div class="shop-heading">
+    <div><span class="eyebrow">YOUR ACCOUNT</span><h1>Order history</h1><p class="muted">{{totalOrders}} order{{#unless (eq totalOrders 1)}}s{{/unless}} · newest first</p></div>
+    <a class="reset-link" href="/products">Continue shopping</a>
+  </div>
+
+  {{#if orders.length}}
+  <div class="shop-table-wrap"><table class="shop-table"><thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th></tr></thead><tbody>
+    {{#each orders}}
+    <tr>
+      <td><a href="/orders/{{this.orderNumber}}"><strong>{{this.orderNumber}}</strong></a></td>
+      <td>{{this.dateLabel}}</td>
+      <td>{{this.itemSummary}}<small>{{this.itemCount}} item(s)</small></td>
+      <td><strong>{{this.totalLabel}}</strong></td>
+      <td><span class="status-pill status-{{this.status}}">{{this.status}}</span></td>
+    </tr>
+    {{/each}}
+  </tbody></table></div>
+  <nav class="pagination" aria-label="Order pages">
+    {{#if previousUrl}}<a href="{{previousUrl}}">Previous</a>{{/if}}
+    {{#each pageNumbers}}<a href="{{this.url}}" class="{{#if this.active}}active{{/if}}">{{this.number}}</a>{{/each}}
+    {{#if nextUrl}}<a href="{{nextUrl}}">Next</a>{{/if}}
+  </nav>
+  {{else}}
+  <div class="empty-state shop-empty"><p>You have not placed any orders yet.</p><a class="primary-button" href="/products">Start shopping</a></div>
+  {{/if}}
+</section>

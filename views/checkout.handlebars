@@ -1,0 +1,56 @@
+<section class="shop-page main_content">
+  <div class="shop-heading">
+    <div><span class="eyebrow">CHECKOUT</span><h1>Review and place your order</h1></div>
+    <a class="reset-link" href="/cart">Back to cart</a>
+  </div>
+  {{#if error}}<p class="error-message">{{error}}</p>{{/if}}
+
+  <form class="cart-layout" action="/checkout" method="POST">
+    <div class="checkout-main">
+      <section class="shop-panel">
+        <h2>Delivery address</h2>
+        {{#each addresses}}
+        <label class="choice-card">
+          <input type="radio" name="addressId" value="{{this.id}}" {{#if this.checked}}checked{{/if}}>
+          <span><strong>{{this.label}}</strong>{{#if this.isDefault}} <em class="default-pill">Default</em>{{/if}}<br>{{this.recipientName}}{{#if this.phone}} · {{this.phone}}{{/if}}<br><small>{{this.line}}</small></span>
+        </label>
+        {{/each}}
+        <label class="choice-card">
+          <input type="radio" name="addressId" value="new" {{#if newAddressChecked}}checked{{/if}}>
+          <span><strong>{{#if hasAddresses}}Use a new address{{else}}Enter a delivery address{{/if}}</strong><br><small>It will be saved to your account for next time.</small></span>
+        </label>
+        <div class="new-address">
+          <div class="form-row"><div><label for="recipientName">Recipient name</label><input id="recipientName" name="recipientName" value="{{values.recipientName}}" autocomplete="name"></div><div><label for="phone">Phone</label><input id="phone" name="phone" type="tel" value="{{values.phone}}" autocomplete="tel"></div></div>
+          <label for="street">Street address</label><input id="street" name="street" value="{{values.street}}" autocomplete="address-line1">
+          <div class="form-row"><div><label for="ward">Ward</label><input id="ward" name="ward" value="{{values.ward}}"></div><div><label for="district">District</label><input id="district" name="district" value="{{values.district}}"></div></div>
+          <div class="form-row"><div><label for="city">City / Province</label><input id="city" name="city" value="{{values.city}}"></div><div><label for="country">Country</label><input id="country" name="country" value="{{#if values.country}}{{values.country}}{{else}}Vietnam{{/if}}"></div></div>
+        </div>
+      </section>
+
+      <section class="shop-panel">
+        <h2>Payment method</h2>
+        <label class="choice-card"><input type="radio" name="paymentMethod" value="cod" {{#if payment.cod}}checked{{/if}}><span><strong>Cash on delivery</strong><br><small>Pay when your order arrives.</small></span></label>
+        <label class="choice-card"><input type="radio" name="paymentMethod" value="bank_transfer" {{#if payment.bank_transfer}}checked{{/if}}><span><strong>Bank transfer</strong><br><small>We will email you the transfer details after you order.</small></span></label>
+      </section>
+
+      <section class="shop-panel">
+        <h2>Order note <span class="muted">(optional)</span></h2>
+        <textarea name="note" rows="3" maxlength="500" placeholder="Delivery instructions, preferred time...">{{values.note}}</textarea>
+      </section>
+    </div>
+
+    <aside class="cart-summary" aria-label="Order summary">
+      <h2>Your order</h2>
+      <ul class="summary-items">
+        {{#each cart.lines}}<li><span>{{this.name}} <small>× {{this.quantity}}</small></span><strong>{{this.lineTotalLabel}}</strong></li>{{/each}}
+      </ul>
+      <dl>
+        <div><dt>Subtotal</dt><dd>{{cart.subtotalLabel}}</dd></div>
+        <div><dt>Shipping</dt><dd>Free</dd></div>
+        <div class="summary-total"><dt>Total</dt><dd>{{cart.totalLabel}}</dd></div>
+      </dl>
+      <p class="muted">Ordering as {{buyer.fullName}} ({{buyer.email}})</p>
+      <button class="primary-button" type="submit">Place order</button>
+    </aside>
+  </form>
+</section>

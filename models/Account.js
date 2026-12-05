@@ -18,7 +18,7 @@ const accountSchema = new mongoose.Schema({
   addresses: { type: [addressSchema], default: [] },
   passwordHash: { type: String, default: null, select: false },
   role: { type: String, enum: ['customer', 'admin'], default: 'customer' },
-  provider: { type: String, enum: ['local', 'google', 'facebook'], default: 'local' },
+  provider: { type: String, enum: ['local', 'google'], default: 'local' },
   providerId: { type: String, default: null },
   isActive: { type: Boolean, default: true },
   passwordResetTokenHash: { type: String, default: null, select: false },

@@ -1,44 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="/css/index.css">
-  <link rel="stylesheet" href="/css/navbar.css">
-  <link rel="stylesheet" href="/css/footer.css">
-  {{#if currentPageStyle}}
-  <link rel="stylesheet" href="/css/{{currentPageStyle}}">{{/if}}
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="/css/navbar.css"><link rel="stylesheet" href="/css/footer.css"><link rel="stylesheet" href="/css/shop.css">
+  {{#if currentPageStyle}}<link rel="stylesheet" href="/css/{{currentPageStyle}}">{{/if}}
   <title>TechHaven Computer Shop</title>
 </head>
-
 <body>
-  <header class="site-header">
-    <nav id="navbar" aria-label="Main navigation">
-      <a class="brand" href="/">TECH<span>HAVEN</span></a>
-      <ul>
-        <li><a href="/">Home</a></li>
-        <li><a href="/products">Products</a></li>
-        <li><a href="/#about">About</a></li>
-        <li><a href="/#contact">Contact</a></li>
-      </ul>
-      <div class="nav-account">
-        {{#if isAuthenticated}}<a href="/profile">{{currentUser.fullName}}</a>
-        <form action="/logout" method="POST"><button type="submit" class="nav-logout">Log out</button></form>
-        {{else}}<a href="/login">Log in</a><a class="nav-register" href="/register">Create account</a>{{/if}}
-      </div>
-    </nav>
-  </header>
-  <main>{{{body}}}</main>
-  <footer id="contact">
-    <div><strong>TECHHAVEN</strong>
-      <p>Computer hardware for your next great setup.</p>
-    </div>
-    <div>
-      <p>Email: info@computershop.com</p>
-      <p>&copy; 2026 TechHaven. All rights reserved.</p>
-    </div>
-  </footer>
-</body>
-
-</html>
+<header class="site-header"><nav id="navbar" aria-label="Main navigation">
+  <a class="brand" href="/">TECH<span>HAVEN</span></a>
+  <ul><li><a href="/">Home</a></li><li><a href="/products">Products</a></li></ul>
+  <div class="nav-account">
+    <a class="nav-cart" href="/cart">Cart{{#if cartCount}}<span class="cart-badge" aria-label="{{cartCount}} items in cart">{{cartCount}}</span>{{/if}}</a>
+    {{#if isAuthenticated}}<a href="/orders">My orders</a><a href="/profile">{{currentUser.fullName}}</a><form action="/logout" method="POST"><button type="submit" class="nav-logout">Log out</button></form>
+    {{else}}<a href="/login">Log in</a><a class="nav-register" href="/register">Create account</a>{{/if}}
+  </div>
+</nav></header>
+<main>{{#if flash}}<div class="flash flash-{{flash.type}}" role="status">{{flash.message}}</div>{{/if}}{{{body}}}</main>
+{{#if currentPageScript}}<script src="/js/{{currentPageScript}}" defer></script>{{/if}}
+<footer><div><strong>TECHHAVEN</strong><p>Computer hardware for your next great setup.</p></div><div><p>&copy; 2026 TechHaven. All rights reserved.</p></div></footer>
+</body></html>

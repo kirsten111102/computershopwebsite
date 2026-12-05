@@ -1,0 +1,1 @@
+{"name":"techhaven-notification-worker","version":"1.0.0","private":true,"type":"commonjs","dependencies":{"amqplib":"^0.10.5"}}

@@ -1,69 +1,32 @@
-<div class="main_content">
-    <h1 id="title">Products</h1>
+<section class="catalog-shell main_content">
+  <div class="catalog-heading">
+    <div><span class="eyebrow">TECHHAVEN CATALOG</span><h1 id="title">Find your next upgrade</h1><p>Discover the right gear with filters that work together.</p></div>
+    <div class="catalog-count"><strong id="catalogCount">{{totalProducts}}</strong><span>products</span></div>
+  </div>
 
-    <div class="filter-container">
-        <div class="filter-group">
-
-            <div class="filter-item">
-                <label for="searchName">Product Name:</label>
-                <input type="text" id="searchName" placeholder="Search products...">
-            </div>
-
-            <div class="filter-item">
-                <label for="searchCategory">Category:</label>
-                <select id="searchCategory">
-                    <option value="">All Categories</option>
-                    <option value="Gaming Laptop">Gaming Laptop</option>
-                    <option value="Wireless Mouse">Wireless Mouse</option>
-                    <option value="Mechanical Keyboard">
-                        Mechanical Keyboard
-                    </option>
-                </select>
-            </div>
-
-            <div class="filter-item">
-                <label for="searchBrand">Brand:</label>
-                <select id="searchBrand">
-                    <option value="">All Brands</option>
-                    <option value="ASUS ROG">ASUS ROG</option>
-                    <option value="Razer">Razer</option>
-                    <option value="Arbiter">Arbiter</option>
-                </select>
-            </div>
-
-            <div class="filter-item">
-                <label for="minPrice">Minimum Price ($):</label>
-                <input type="number" id="minPrice" placeholder="Minimum price...">
-            </div>
-
-            <div class="filter-item">
-                <label for="maxPrice">Maximum Price ($):</label>
-                <input type="number" id="maxPrice" placeholder="Maximum price...">
-            </div>
-
-            <button type="button" id="resetFilter">
-                Reset Filters
-            </button>
-
-        </div>
+  <form class="filter-container" method="GET" action="/products" id="catalogFilters">
+    <div class="filter-topline"><div><span class="filter-kicker">REFINE YOUR SEARCH</span><h2>Find exactly what you need</h2></div><a class="reset-link" href="/products">Clear all</a></div>
+    <div class="filter-group">
+      <div class="filter-item search-field"><label for="searchName">Product name</label><input type="search" id="searchName" name="q" value="{{searchQuery}}" placeholder="Search ASUS, RTX, keyboard..." autocomplete="off"></div>
+      <div class="filter-item"><label for="searchCategory">Category</label><select id="searchCategory" name="category"><option value="">All categories</option>{{#each categories}}<option value="{{this}}" {{#if (eq this ../selectedCategory)}}selected{{/if}}>{{this}}</option>{{/each}}</select></div>
+      <div class="filter-item"><label for="searchBrand">Brand</label><select id="searchBrand" name="brand"><option value="">All brands</option>{{#each brands}}<option value="{{this}}" {{#if (eq this ../selectedBrand)}}selected{{/if}}>{{this}}</option>{{/each}}</select></div>
+      <div class="filter-item"><label for="minPrice">Minimum price (USD)</label><input type="number" id="minPrice" name="minPrice" min="0" step="0.01" value="{{minPrice}}" placeholder="$ Min"></div>
+      <div class="filter-item"><label for="maxPrice">Maximum price (USD)</label><input type="number" id="maxPrice" name="maxPrice" min="0" step="0.01" value="{{maxPrice}}" placeholder="$ Max"></div>
+      <div class="filter-item"><label for="sortProducts">Sort products by</label><select id="sortProducts" name="sort"><option value="name-asc" {{#if (eq selectedSort 'name-asc')}}selected{{/if}}>Name: A–Z</option><option value="name-desc" {{#if (eq selectedSort 'name-desc')}}selected{{/if}}>Name: Z–A</option><option value="price-asc" {{#if (eq selectedSort 'price-asc')}}selected{{/if}}>Price: Low to high</option><option value="price-desc" {{#if (eq selectedSort 'price-desc')}}selected{{/if}}>Price: High to low</option></select></div>
     </div>
-</div>
+    <div class="filter-footer"><span id="searchStatus" aria-live="polite">Showing matching products</span><button class="primary-button" type="submit">Apply filters <span aria-hidden="true">→</span></button></div>
+  </form>
 
-<div class="main_content">
-    <div id="product_list">
-        {{#each products}}
-        <section class="products">
-            <img src="{{#if this.image}}{{this.image}}{{else}}/image/products/keyboard.png{{/if}}" alt="{{this.name}}">
-            <h3>{{this.name}}</h3>
-            <div class="tag_price">
-                <p>{{this.category}}</p>
-                <p>${{this.price}}</p>
-            </div>
-            <strong>Description:</strong>
-            <p class="description">{{this.description}}</p>
-        </section>
-        {{else}}
-        <p>No products available.</p>
-        {{/each}}
-    </div>
-</div>
+  <div class="results-heading"><h2>Products</h2><span>Prices shown in USD</span></div>
+  <div id="productSearchResults" class="catalog-grid">
+    {{#each products}}
+      <article class="catalog-card"><div class="catalog-card-image"><img src="{{this.cardImage}}" alt="{{this.name}}" loading="lazy"></div><div class="catalog-card-body"><span class="product-category">{{this.category}}</span><h2>{{this.name}}</h2><p class="catalog-brand">{{this.brand}}</p><p class="catalog-description">{{this.description}}</p><strong class="catalog-price">{{this.displayPrice}}</strong><form class="add-to-cart-form" action="/cart/add" method="POST"><input type="hidden" name="productId" value="{{this.id}}"><input type="hidden" name="returnTo" value="{{currentUrl}}"><button class="add-to-cart-btn" type="submit" {{#unless this.canBuy}}disabled{{/unless}}>{{#if this.canBuy}}Add to cart{{else}}Out of stock{{/if}}</button></form></div></article>
+    {{else}}<p class="empty-state">No products match the selected filters.</p>{{/each}}
+  </div>
+  <nav id="searchPagination" class="pagination" aria-label="Search result pages" hidden></nav>
+  <nav id="catalogPagination" class="pagination" aria-label="Product pages">
+    {{#if previousUrl}}<a href="{{previousUrl}}" aria-label="Previous page">Previous</a>{{/if}}
+    {{#each pageNumbers}}<a href="{{this.url}}" class="{{#if this.active}}active{{/if}}" {{#if this.active}}aria-current="page"{{/if}}>{{this.number}}</a>{{/each}}
+    {{#if nextUrl}}<a href="{{nextUrl}}" aria-label="Next page">Next</a>{{/if}}
+  </nav>
+</section>

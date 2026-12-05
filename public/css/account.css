@@ -194,3 +194,19 @@
         gap: 8px
     }
 }
+
+@media(max-width:640px) {
+
+    .profile-grid,
+    .address-grid {
+        grid-template-columns: 1fr !important
+    }
+
+    .account-card {
+        padding: 16px !important
+    }
+
+    .profile-actions {
+        flex-wrap: wrap
+    }
+}

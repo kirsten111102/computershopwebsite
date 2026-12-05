@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const socialIdentitySchema = new mongoose.Schema({
-  provider: { type: String, enum: ['google', 'facebook'], required: true },
+  provider: { type: String, enum: ['google'], required: true },
   providerId: { type: String, required: true },
   accountId: { type: mongoose.Schema.Types.ObjectId, ref: 'Account', required: true }
 }, { timestamps: true });

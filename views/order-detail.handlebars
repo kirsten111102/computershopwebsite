@@ -1,0 +1,22 @@
+<section class="shop-page main_content">
+  <div class="shop-heading">
+    <div><span class="eyebrow">ORDER</span><h1>{{order.orderNumber}}</h1><p class="muted">Placed {{order.dateLabel}}</p></div>
+    <div><span class="status-pill status-{{order.status}}">{{order.status}}</span> <a class="reset-link" href="/orders">All orders</a></div>
+  </div>
+
+  <div class="shop-table-wrap"><table class="shop-table"><thead><tr><th>Product</th><th>Unit price</th><th>Qty</th><th>Line total</th></tr></thead><tbody>
+    {{#each order.items}}<tr><td>{{this.productName}}</td><td>{{this.unitLabel}}</td><td>{{this.quantity}}</td><td><strong>{{this.lineTotalLabel}}</strong></td></tr>{{/each}}
+  </tbody><tfoot><tr><td colspan="3">Total</td><td><strong>{{order.totalLabel}}</strong></td></tr></tfoot></table></div>
+
+  <div class="order-info">
+    <section class="shop-panel">
+      <h2>Delivery address</h2>
+      {{#if hasAddress}}<p><strong>{{address.recipientName}}</strong>{{#if address.phone}} · {{address.phone}}{{/if}}</p><p class="muted">{{address.line}}</p>{{else}}<p class="muted">No address recorded for this order.</p>{{/if}}
+    </section>
+    <section class="shop-panel">
+      <h2>Payment</h2>
+      <p>{{order.paymentLabel}}</p>
+      {{#if order.note}}<h2 class="note-title">Your note</h2><p class="muted">{{order.note}}</p>{{/if}}
+    </section>
+  </div>
+</section>

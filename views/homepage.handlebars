@@ -3,73 +3,43 @@
     <span class="eyebrow">TECHHAVEN · COMPUTER & HARDWARE</span>
     <h1>Build your next<br><span>great setup.</span></h1>
     <p>Discover laptops, components and accessories selected for work, play and everything in between.</p>
-    <a class="primary-button" href="/products">Explore all products <span aria-hidden="true">→</span></a>
+    <form class="home-search" action="/products" method="GET" role="search">
+      <label class="visually-hidden" for="homeProductSearch">Search products</label>
+      <input id="homeProductSearch" type="search" name="q" placeholder="Search laptops, graphics cards, keyboards..." autocomplete="off">
+      <button type="submit" aria-label="Search products">Search <span aria-hidden="true">→</span></button>
+    </form>
+    <a class="hero-products-link" href="/products">Explore all products <span aria-hidden="true">→</span></a>
   </div>
   <div class="hero-art"><img src="/image/images.jpeg" alt="Computer hardware and accessories"></div>
 </section>
 
 <section class="home-section main_content">
-  <div class="section-heading">
-    <div><span class="eyebrow">JUST ARRIVED</span>
-      <h2>New Products</h2>
-    </div><a href="/products">View all products →</a>
-  </div>
+  <div class="section-heading"><div><span class="eyebrow">JUST ARRIVED</span><h2>New Products</h2></div><a href="/products">View all products →</a></div>
   <div class="product-grid">
     {{#each newestProducts}}
-    <article class="home-product-card"><a class="product-image" href="/products"><img src="{{this.cardImage}}"
-          alt="{{this.name}}"></a>
-      <div class="product-card-body"><span class="product-category">{{this.category}}</span>
-        <h3>{{this.name}}</h3>
-        <p class="product-brand">{{this.brand}}</p><strong>{{this.displayPrice}}</strong>
-      </div>
-    </article>
+      <article class="home-product-card"><a class="product-image" href="/products"><img src="{{this.cardImage}}" alt="{{this.name}}"></a><div class="product-card-body"><span class="product-category">{{this.category}}</span><h3>{{this.name}}</h3><p class="product-brand">{{this.brand}}</p><strong>{{this.displayPrice}}</strong><form class="add-to-cart-form" action="/cart/add" method="POST"><input type="hidden" name="productId" value="{{this.id}}"><input type="hidden" name="returnTo" value="{{currentUrl}}"><button class="add-to-cart-btn" type="submit" {{#unless this.canBuy}}disabled{{/unless}}>{{#if this.canBuy}}Add to cart{{else}}Out of stock{{/if}}</button></form></div></article>
     {{/each}}
   </div>
 </section>
 
 <section class="home-section main_content">
-  <div class="section-heading">
-    <div><span class="eyebrow">CUSTOMER FAVORITES</span>
-      <h2>Best Sellers</h2>
-    </div><a href="/products">View all products →</a>
-  </div>
+  <div class="section-heading"><div><span class="eyebrow">CUSTOMER FAVORITES</span><h2>Best Sellers</h2></div><a href="/products">View all products →</a></div>
   <div class="product-grid">
     {{#each bestSellers}}
-    <article class="home-product-card"><a class="product-image" href="/products"><img src="{{this.cardImage}}"
-          alt="{{this.name}}"></a>
-      <div class="product-card-body"><span class="product-category">{{this.category}}</span>
-        <h3>{{this.name}}</h3>
-        <p class="product-brand">{{this.brand}} · {{this.review_count}} reviews</p>
-        <strong>{{this.displayPrice}}</strong>
-      </div>
-    </article>
+      <article class="home-product-card"><a class="product-image" href="/products"><img src="{{this.cardImage}}" alt="{{this.name}}"></a><div class="product-card-body"><span class="product-category">{{this.category}}</span><h3>{{this.name}}</h3><p class="product-brand">{{this.brand}} · {{this.review_count}} reviews</p><strong>{{this.displayPrice}}</strong><form class="add-to-cart-form" action="/cart/add" method="POST"><input type="hidden" name="productId" value="{{this.id}}"><input type="hidden" name="returnTo" value="{{currentUrl}}"><button class="add-to-cart-btn" type="submit" {{#unless this.canBuy}}disabled{{/unless}}>{{#if this.canBuy}}Add to cart{{else}}Out of stock{{/if}}</button></form></div></article>
     {{/each}}
   </div>
 </section>
 
 {{#each categorySections}}
 <section class="home-section main_content">
-  <div class="section-heading">
-    <div><span class="eyebrow">SHOP BY CATEGORY</span>
-      <h2>{{this.name}}</h2>
-    </div><a href="/products">Browse category →</a>
-  </div>
+  <div class="section-heading"><div><span class="eyebrow">SHOP BY CATEGORY</span><h2>{{this.name}}</h2></div><a href="/products?category={{this.slug}}">Browse category →</a></div>
   <div class="product-grid category-grid">
     {{#each this.products}}
-    <article class="home-product-card"><a class="product-image" href="/products"><img src="{{this.cardImage}}"
-          alt="{{this.name}}"></a>
-      <div class="product-card-body"><span class="product-category">{{this.category}}</span>
-        <h3>{{this.name}}</h3>
-        <p class="product-brand">{{this.brand}}</p><strong>{{this.displayPrice}}</strong>
-      </div>
-    </article>
+      <article class="home-product-card"><a class="product-image" href="/products"><img src="{{this.cardImage}}" alt="{{this.name}}"></a><div class="product-card-body"><span class="product-category">{{this.category}}</span><h3>{{this.name}}</h3><p class="product-brand">{{this.brand}}</p><strong>{{this.displayPrice}}</strong><form class="add-to-cart-form" action="/cart/add" method="POST"><input type="hidden" name="productId" value="{{this.id}}"><input type="hidden" name="returnTo" value="{{currentUrl}}"><button class="add-to-cart-btn" type="submit" {{#unless this.canBuy}}disabled{{/unless}}>{{#if this.canBuy}}Add to cart{{else}}Out of stock{{/if}}</button></form></div></article>
     {{/each}}
   </div>
 </section>
 {{/each}}
 
-<section id="about" class="about-section main_content"><span class="eyebrow">ABOUT TECHHAVEN</span>
-  <h2>Technology that works for you.</h2>
-  <p>We bring together computer hardware and everyday tech essentials to help you create a setup that fits your needs.
-  </p>
-</section>
+

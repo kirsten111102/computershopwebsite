@@ -4,7 +4,7 @@ TechHaven is an online computer-hardware shop built with **Node.js, Express, Han
 
 | | |
 |---|---|
-| Team members | `Hồ Lê Trung Tín - 520H0585; Nguyễn Quốc Thắng - 520H0578` |
+| Team members | `Hồ Lê Trung Tín - 520H0585` |
 | Hosted URL | None. The project runs locally at **http://localhost:3000** |
 
 ---

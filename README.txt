@@ -6,7 +6,7 @@ Handlebars, MongoDB, Nginx, Elasticsearch, RabbitMQ and Docker Compose.
 This file explains how to build, run and log in, which accounts and data to
 use, and which optional features are implemented.
 
-Team members    : Hồ Lê Trung Tín - 520H0585; Nguyễn Quốc Thắng - 520H0578
+Team members    : Hồ Lê Trung Tín - 520H0585
 Hosted URL      : None. The project runs locally at http://localhost:3000
 
 

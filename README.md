@@ -165,19 +165,25 @@ Google sign-in is enabled only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET
 - **Administrator order list** (`/admin/orders`): all orders, newest first, 20 per page, with date filters (today, yesterday, this week, this month, custom range).
 - **Role-based access:** only accounts with the `admin` role can open `/admin`. Public registration can never create an administrator.
 
-### Optional features (extra points)
+### Bonus features (from the assignment's bonus list)
 
-| Optional feature | How to see it |
+**Claimed:**
+
+| Bonus feature | How to see it |
 |---|---|
-| **Docker Compose multi-service deployment**: 8 services started with one command | `docker compose up -d --build`, then `docker compose ps` |
-| **Nginx reverse proxy** as the single public entry point, routing `/api/search` to the search service and everything else to the web app | `deploy/nginx.conf` |
-| **Horizontal scaling**: 2 backend replicas behind Nginx, with sessions stored in MongoDB so any replica can serve any request | `docker compose ps` shows two `backend` containers. Try `docker compose up -d --scale backend=3` |
-| **Elasticsearch product search** as a separate microservice: relevance ranking, typo tolerance (fuzzy matching) and combined filters over name, brand, category, description and tags | Type in the search box on `/products`. Results update as you type |
-| **RabbitMQ asynchronous events**: registering an account publishes a `customer.registered` event through an event service to a queue, and a separate worker consumes it | `docker compose logs -f event-service notification-worker`, then register a new account |
-| **Google OAuth sign-in** | Needs your own Google credentials (see Section 5) |
-| **Password setup / reset by email** with hashed one-time tokens | Needs SMTP settings (see Section 5) |
-| **Administrator order management** with date-range filters and pagination | `/admin/orders` |
-| **Health checks** on the backend, search service, MongoDB, RabbitMQ and Elasticsearch, with startup ordering in Compose | `docker compose ps` |
+| **Microservices architecture with asynchronous communication.** Besides the front end (Nginx) and database (MongoDB), there are separate `backend`, `search-service`, `event-service` and `notification-worker` services connected through a RabbitMQ queue. Registering an account publishes a `customer.registered` event that is queued and processed independently by the worker | `docker compose ps`, then `docker compose logs -f notification-worker` and register a new account. Details and evidence: `Bonus/Bonus_Features.md` |
+| **Elasticsearch product search** as a separate service: relevance ranking, typo tolerance (fuzzy matching) and combined filters | Type in the search box on `/products`; results update as you type. Details and evidence: `Bonus/Bonus_Features.md` |
+
+**Not implemented:** CI/CD pipeline, AI-related features.
+
+### Other additional features (not on the bonus list)
+
+- **Docker Compose deployment:** 8 services started with one command, with health checks and startup ordering (`docker compose ps`).
+- **Nginx reverse proxy** as the single public entry point (`deploy/nginx.conf`).
+- **Horizontal scaling:** 2 backend replicas behind Nginx, with sessions stored in MongoDB. Try `docker compose up -d --scale backend=3`.
+- **Google OAuth sign-in** (needs your own Google credentials, see Section 5).
+- **Password setup / reset by email** with hashed one-time tokens (needs SMTP settings, see Section 5).
+- **Administrator order management** with date-range filters and pagination (`/admin/orders`).
 
 ---
 

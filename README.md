@@ -1,212 +1,265 @@
 # TechHaven Computer Shop
 
-TechHaven is a computer-shop coursework website built with **Node.js, Express, Handlebars, MongoDB, Nginx, Elasticsearch and Docker Compose**. This README is written for the lecturer/evaluator and explains how to build, run, access and assess the submitted project.
+TechHaven is an online computer-hardware shop built with **Node.js, Express, Handlebars, MongoDB, Nginx, Elasticsearch, RabbitMQ and Docker Compose**. This README is written for the evaluator: it explains how to build, run and log in, which accounts and data to use, and which optional features are implemented.
 
-## 1. Project requirements and implemented features
+| | |
+|---|---|
+| Team members | `Hồ Lê Trung Tín - 520H0585; Nguyễn Quốc Thắng - 520H0578` |
+| Hosted URL | None. The project runs locally at **http://localhost:3000** |
 
-### Core application features
+---
 
-- Homepage with product sections, category sections and a homepage product-search entry point.
-- Product catalogue with product-name search, category filter, brand filter, minimum/maximum price filters, sorting and pagination.
-- Responsive homepage and product catalogue layout for desktop, tablet and mobile screen widths.
-- Customer registration, email/password login and logout.
-- Customer profile editing and management of multiple delivery addresses, including a default address.
-- Password setup, forgot-password and password-reset flows using one-time links sent by email when SMTP is configured.
-- Optional Google sign-in when valid Google OAuth credentials are configured.
-- A single administrator role, assigned to the verified account whose email matches `ADMIN_EMAIL`.
+## 1. Quick start
 
-### Optional / extra implementation features
+```bash
+cd computershopwebsite          # the folder that contains docker-compose.yml
+docker compose up -d --build    # first build takes a few minutes
+docker compose ps               # wait until every service is "healthy" / "running"
+```
 
-The following optional technical features are included and can be demonstrated during evaluation:
+Then open **http://localhost:3000**. No `.env` file, `npm install` or local database is needed (see [Section 3](#3-build-and-run)). To log in you first need to create the test accounts in [Section 5](#5-login-information-and-test-accounts), which takes about two minutes.
 
-- **Docker Compose deployment:** starts the application and its supporting services together.
-- **Nginx reverse proxy:** provides one browser-facing entry point and routes application and search requests.
-- **Backend horizontal scaling configuration:** the Compose file configures two Express backend replicas. MongoDB-backed sessions allow replicas to share session state.
-- **Elasticsearch product search:** a separate search service indexes the supplied product JSON data and supports relevance-based full-text search across product name, brand, category, description and tags.
-- **RabbitMQ event queue:** account-registration events are published asynchronously through an event service and consumed by a separate notification worker.
-- **GitHub Actions CI workflow:** validates JavaScript syntax and builds the backend Docker image on pushes and pull requests to `main` or `master`.
-- **Administrator order-list interface:** provides newest-first sorting, pagination and date-range filters for stored order documents.
+---
 
-> **Scope note:** the shopping cart, checkout, payment processing, order creation and customer order-history workflow are not implemented in this submission. The administrator order page and `Order` database model are prepared, but the page will be empty until order records are created by a future checkout implementation. The notification worker currently logs queued events; it does not send customer emails.
+## 2. Requirements
 
-## 2. Requirements before running
+- Docker Desktop, or Docker Engine with the Docker Compose v2 plugin (`docker compose`, not `docker-compose`).
+- At least **4 GB of RAM allocated to Docker**. Elasticsearch runs as its own container and needs the memory.
+- Free port **3000** on the host (or set `APP_PORT`, see [Section 9](#9-configuration-reference)).
+- A modern browser (Chrome, Firefox, Safari or Edge).
 
-Install:
+Docker pulls the base images (Node 22, MongoDB 7, Nginx, RabbitMQ, Elasticsearch 8.17), so the first build needs an internet connection.
 
-- Docker Desktop, or Docker Engine with the Docker Compose plugin.
-- A machine with at least **4 GB RAM allocated to Docker** (more is recommended because Elasticsearch runs as a separate service).
-- A modern browser such as Chrome, Firefox, Safari or Edge.
+---
 
-No local Node.js installation, `npm install`, or manual MongoDB/Elasticsearch/RabbitMQ installation is required for the Docker-based evaluation path.
+## 3. Build and run
 
-## 3. Build and run the project
+1. Extract the submitted archive and open a terminal in the folder that contains `docker-compose.yml`.
+2. *(Optional)* Create a `.env` file next to `docker-compose.yml` to override defaults. Docker Compose reads it automatically. The project starts without one, using the defaults in `docker-compose.yml`. Template:
 
-1. Extract the submitted project archive.
-2. Open Terminal/PowerShell and change directory to the folder containing `docker-compose.yml`.
-3. (Recommended before assessment) Copy `.env.example` to `.env` and configure the secrets and email settings described in [Section 7](#7-environment-configuration). The application can start without `.env`, but account password setup/reset emails require working SMTP credentials.
-4. Build the images and start all services:
+   ```env
+   APP_PORT=3000
+   APP_URL=http://localhost:3000
+   SESSION_SECRET=replace-with-a-long-random-string
+   ADMIN_EMAIL=admin@example.com
+   COOKIE_SECURE=false
+
+   # Email for password-setup / reset links (optional, see Section 5)
+   SMTP_HOST=
+   SMTP_PORT=587
+   SMTP_SECURE=false
+   SMTP_USER=
+   SMTP_PASS=
+   MAIL_FROM=TechHaven <no-reply@example.com>
+
+   # Google sign-in (optional)
+   GOOGLE_CLIENT_ID=
+   GOOGLE_CLIENT_SECRET=
+   GOOGLE_CALLBACK_URL=http://localhost:3000/auth/google/callback
+
+   RABBITMQ_USER=shop
+   RABBITMQ_PASSWORD=change-me
+   ```
+
+3. Build and start every service:
 
    ```bash
    docker compose up -d --build
    ```
 
-5. Check that the services are running:
+4. Check the services. The first start can take **1 to 3 minutes** because Elasticsearch must become healthy and the search service then indexes the products:
 
    ```bash
    docker compose ps
    ```
 
-6. Open the application at **http://localhost:3000**.
+5. Open **http://localhost:3000**.
 
 Useful commands:
 
 ```bash
-# Follow logs from all services
-docker compose logs -f
-
-# Follow logs from one service
-docker compose logs -f backend
-
-# Rebuild and restart after changing source code
-docker compose up -d --build
-
-# Stop the application while preserving database/index/queue volumes
-docker compose down
-
-# Stop the application and delete all persisted Docker volumes/data
-docker compose down -v
+docker compose logs -f                 # logs from all services
+docker compose logs -f backend         # logs from one service
+docker compose down                    # stop, keep the database / index / queue data
+docker compose down -v                 # stop AND delete all stored data (accounts, orders, index)
 ```
 
-**Important:** `docker compose down -v` permanently deletes the local MongoDB, RabbitMQ and Elasticsearch data. Do not use it if you want to preserve accounts or other data created during assessment.
+> `docker compose down -v` permanently deletes every account and order created during the evaluation.
 
-## 4. Evaluation URLs and service access
+---
 
-| Purpose | URL / address | Notes |
+## 4. Pages and URLs
+
+| Page | URL | Access |
 |---|---|---|
-| Homepage | http://localhost:3000 | Main TechHaven landing page |
-| Product catalogue | http://localhost:3000/products | Search, filters, sorting and pagination |
-| Customer registration | http://localhost:3000/register | Create a customer account |
-| Customer login | http://localhost:3000/login | Sign in to an existing account |
-| Customer profile | http://localhost:3000/profile | Requires customer login |
-| Administrator order list | http://localhost:3000/admin/orders | Requires administrator login |
-| Backend health check | http://localhost:3000/health | Returns backend health/database status JSON |
+| Homepage | http://localhost:3000/ | Public |
+| Product catalogue | http://localhost:3000/products | Public |
+| Cart | http://localhost:3000/cart | Public (guests can fill a cart) |
+| Register | http://localhost:3000/register | Public |
+| Log in | http://localhost:3000/login | Public |
+| Forgot password | http://localhost:3000/forgot-password | Public |
+| Checkout | http://localhost:3000/checkout | Customer login required |
+| My orders / order detail | http://localhost:3000/orders | Customer login required |
+| Profile and addresses | http://localhost:3000/profile | Customer login required |
+| Admin order management | http://localhost:3000/admin/orders | Administrator only |
+| Health check | http://localhost:3000/health | Public (JSON) |
 
-Nginx is the public entry point. MongoDB, RabbitMQ, Elasticsearch, the event service and the search service are internal Compose-network services and are not exposed as public browser pages by the default configuration.
+Nginx is the only public entry point. MongoDB, RabbitMQ, Elasticsearch and the internal services are not published to the host.
 
-## 5. Evaluation accounts and pre-loaded data
+---
 
-### Pre-loaded accounts
+## 5. Login information and test accounts
 
-**There are no pre-created customer or administrator accounts in the submitted database.** The MongoDB volume starts empty on the first run. Therefore, no pre-loaded username/password can be supplied without inventing credentials.
+**The database starts empty: no accounts are pre-created.** Passwords are only ever stored as bcrypt hashes and normally set through an emailed one-time link. Because the evaluator may not have an SMTP server, use the steps below. They need no email setup and give you two fixed accounts.
 
-### Create a customer account for assessment
-
-1. Open http://localhost:3000/register.
-2. Register with an email address you can access, your full name and a delivery address.
-3. Set the account password using the one-time link sent to that email address.
-4. Open http://localhost:3000/login and sign in with the registered email and password.
-5. Open the profile page to demonstrate profile and delivery-address management.
-
-A password must contain at least 8 characters and match its confirmation.
-
-### Administrator account setup
-
-The default administrator email configured by Docker Compose is `admin@example.com`. **This is a role-assignment email, not a pre-created account, and it has no pre-set password.** To create the administrator account for evaluation:
-
-1. Configure working SMTP credentials in `.env` and set `ADMIN_EMAIL` to the email address that will be used as the administrator account. Use an inbox that the evaluator/team can access.
-2. Restart the application so the environment configuration is applied:
-
-   ```bash
-   docker compose up -d --force-recreate backend
-   ```
-
-3. Register a new account using exactly the email address configured as `ADMIN_EMAIL`.
-4. Open the one-time password setup link delivered to that inbox and set a password.
-5. Log in using that email and password. Once the password is successfully set for the verified `ADMIN_EMAIL` account, the application assigns the `admin` role.
-6. Open http://localhost:3000/admin/orders.
-
-There is **no default administrator password**. The administrator password is chosen during the one-time password setup process. Do not publish SMTP passwords or other secrets in the submitted README or source repository.
-
-### Product data
-
-The project includes a product dataset at `data/products.json`, so the catalogue can be evaluated without manually entering products. The source dataset stores prices in **USD** (`price_usd` and `discount_price_usd`); the interface formats those prices as USD. Homepage “New Products” and “Best Sellers” are demonstration groupings based on available product fields, not verified creation dates or actual sales history.
-
-## 6. Suggested lecturer evaluation walkthrough
-
-1. Start the application using the commands in Section 3 and confirm that the homepage loads.
-2. Use the homepage search field to search for a product and open the product catalogue.
-3. On `/products`, test product-name search, category, brand, minimum price, maximum price, sort order and pagination. Combine more than one filter to verify that they work together; use Reset Filters to clear the selections.
-4. Register a customer account and sign in. Open the profile page, update profile details and add/edit/set-default/delete a delivery address.
-5. If SMTP is configured, test password setup and forgot-password/reset-password using the configured mailbox.
-6. If Google OAuth credentials are configured, test Google sign-in. This is optional and is not available until valid provider credentials and callback URL are supplied.
-7. Configure and create the administrator account as described above, then open `/admin/orders` and test the available date filters and pagination. The list will be empty until order documents exist because checkout/order creation is outside the current implementation scope.
-8. To inspect the deployment and optional services, run `docker compose ps` and `docker compose logs -f event-service notification-worker search-service`.
-
-## 7. Environment configuration
-
-The repository includes `.env.example`. Copy it to `.env` in the project root and replace the example values as appropriate. Docker Compose reads this file when creating containers.
-
-Important variables:
-
-| Variable | Purpose | Evaluation guidance |
+| Role | Email | Password |
 |---|---|---|
-| `APP_PORT` | Host port for the website | Defaults to `3000`; use another free port if needed |
-| `SESSION_SECRET` | Signs session cookies | Replace the example/default with a long random secret |
-| `ADMIN_EMAIL` | Email address that receives the administrator role after password setup | Set to the administrator's accessible email inbox |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` | SMTP server connection | Required for password setup/reset email delivery |
-| `SMTP_USER`, `SMTP_PASS` | SMTP authentication | Use an app password where the mail provider requires one |
-| `MAIL_FROM` | Sender shown on account emails | Set to an address permitted by the SMTP provider |
-| `APP_URL` | Base URL used to generate account links | For local evaluation, use `http://localhost:3000` |
-| `COOKIE_SECURE` | Secure-cookie setting | Keep `false` for local HTTP; use `true` behind HTTPS |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth credentials | Optional; leave empty to disable Google sign-in |
-| `GOOGLE_CALLBACK_URL` | Google OAuth callback | For local evaluation, use `http://localhost:3000/auth/google/callback` |
-| `RABBITMQ_USER`, `RABBITMQ_PASSWORD` | RabbitMQ credentials used by internal services | Change the demo password before sharing/deployment |
+| Administrator | `admin@techhaven.test` | `Admin12345` |
+| Customer | `customer@techhaven.test` | `Customer12345` |
 
-The default Compose configuration is intended for local coursework demonstration, not production deployment. Do not expose it directly to the public internet without HTTPS, strong secrets, secure database credentials, backups and appropriate production hardening.
+These accounts exist only after you complete steps 1 to 3.
 
-## 8. Architecture and services
+**Step 1. Register both accounts.** Open http://localhost:3000/register and create one account for each email above. Any name, street and city will do. (After registering, the page says the password link was sent by email. With no SMTP configured, nothing is sent, which is why step 2 is needed.)
 
-| Compose service | Responsibility |
+**Step 2. Set the passwords.** Run these two commands in the project folder. They work in macOS/Linux terminals, PowerShell and Windows CMD.
+
+```bash
+docker compose exec backend node -e "const m=require('mongoose'),b=require('bcryptjs'),A=require('./models/Account');(async()=>{await m.connect(process.env.MONGO_URI);const r=await A.updateOne({email:'admin@techhaven.test'},{passwordHash:await b.hash('Admin12345',12),role:'admin'});console.log(r.matchedCount?'Password set.':'No account with that email - register it first.');process.exit(0)})()"
+```
+
+```bash
+docker compose exec backend node -e "const m=require('mongoose'),b=require('bcryptjs'),A=require('./models/Account');(async()=>{await m.connect(process.env.MONGO_URI);const r=await A.updateOne({email:'customer@techhaven.test'},{passwordHash:await b.hash('Customer12345',12)});console.log(r.matchedCount?'Password set.':'No account with that email - register it first.');process.exit(0)})()"
+```
+
+Each command prints `Password set.` on success. The first one also gives the account the `admin` role.
+
+**Step 3. Log in** at http://localhost:3000/login. The administrator is taken to `/admin/orders`; the customer is returned to the shop.
+
+### Alternative: the normal email flow
+
+If you configure working SMTP settings in `.env` (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`), register with a real inbox and open the one-time link you receive (valid for 1 hour). Passwords need at least 8 characters. To get an administrator this way, register using exactly the address set as `ADMIN_EMAIL`. The account receives the `admin` role when its password is first set from the link. After editing `.env`, apply it with `docker compose up -d --force-recreate backend`.
+
+### Optional: Google sign-in
+
+Google sign-in is enabled only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set and the Google OAuth client allows the callback URL `http://localhost:3000/auth/google/callback`. Without them, `/auth/google` returns a "not configured" message. It is not needed for evaluation.
+
+### Pre-loaded data
+
+- **Products:** 350 products in 16 categories (laptops, CPUs, GPUs, monitors, storage, and more) are loaded from `data/products.json`. Prices are in **USD**. 18 products are marked out of stock, so you can see the out-of-stock behaviour.
+- **Orders:** none are pre-loaded. Place orders as the customer account (see Section 7) and they appear in the customer's order history and in the administrator's order list.
+
+---
+
+## 6. Implemented features
+
+### Core shop features
+
+- **Homepage** with "New Products", "Best Sellers" and category sections, and a search box that leads into the catalogue.
+- **Product catalogue** with name search, category filter, brand filter, minimum and maximum price, sorting (name or price, ascending or descending) and pagination (12 per page). Filters combine, and there is a Reset option.
+- **Responsive layout** for desktop, tablet and mobile widths.
+- **Customer accounts:** registration, login and logout, profile editing, password change, and an address book with several delivery addresses and a default address.
+- **Forgot-password / set-password** through one-time links that expire after 1 hour.
+- **Shopping cart** stored in the session, so guests can shop before logging in, and the cart is kept when they log in. Quantity is capped by stock and by a maximum of 10 per product. Prices and stock are always re-read from the catalogue on the server, never taken from the browser.
+- **Checkout** (login required): choose a saved delivery address or enter a new one (it is then saved to the address book), choose **Cash on delivery** or **Bank transfer**, add an optional note, and place the order.
+- **Order history:** customers see their own orders (10 per page) and an order detail page with items, address, payment method and status. A customer cannot open another customer's order.
+- **Administrator order list** (`/admin/orders`): all orders, newest first, 20 per page, with date filters (today, yesterday, this week, this month, custom range).
+- **Role-based access:** only accounts with the `admin` role can open `/admin`. Public registration can never create an administrator.
+
+### Optional features (extra points)
+
+| Optional feature | How to see it |
 |---|---|
-| `frontend` | Nginx reverse proxy and public entry point on port 3000 by default |
-| `backend` | Express + Handlebars web application; configured for two replicas |
-| `mongodb` | Persistent account, session and order database |
-| `search-service` | Product-search microservice and Elasticsearch adapter |
+| **Docker Compose multi-service deployment**: 8 services started with one command | `docker compose up -d --build`, then `docker compose ps` |
+| **Nginx reverse proxy** as the single public entry point, routing `/api/search` to the search service and everything else to the web app | `deploy/nginx.conf` |
+| **Horizontal scaling**: 2 backend replicas behind Nginx, with sessions stored in MongoDB so any replica can serve any request | `docker compose ps` shows two `backend` containers. Try `docker compose up -d --scale backend=3` |
+| **Elasticsearch product search** as a separate microservice: relevance ranking, typo tolerance (fuzzy matching) and combined filters over name, brand, category, description and tags | Type in the search box on `/products`. Results update as you type |
+| **RabbitMQ asynchronous events**: registering an account publishes a `customer.registered` event through an event service to a queue, and a separate worker consumes it | `docker compose logs -f event-service notification-worker`, then register a new account |
+| **Google OAuth sign-in** | Needs your own Google credentials (see Section 5) |
+| **Password setup / reset by email** with hashed one-time tokens | Needs SMTP settings (see Section 5) |
+| **Administrator order management** with date-range filters and pagination | `/admin/orders` |
+| **Health checks** on the backend, search service, MongoDB, RabbitMQ and Elasticsearch, with startup ordering in Compose | `docker compose ps` |
+
+---
+
+## 7. Suggested evaluation walkthrough
+
+1. Start the project ([Section 3](#3-build-and-run)) and create the two test accounts ([Section 5](#5-login-information-and-test-accounts)).
+2. On the homepage, use the search box, then on `/products` try search, category, brand, price range, sorting and pagination together.
+3. As a guest, add products to the cart, change quantities and remove an item. Try an out-of-stock product (the button is disabled or the cart refuses it).
+4. Click **Checkout**. You are asked to log in, and the cart is kept. Log in as `customer@techhaven.test`.
+5. Complete checkout with a saved address and again with a new address. You land on the order detail page, and the order appears under **My orders**.
+6. Open **Profile**: edit details, add, edit, set-default and delete addresses, and change the password.
+7. Log out and log in as `admin@techhaven.test`. Open `/admin/orders`, find the new order, and try the date filters.
+8. Watch the asynchronous pipeline: run `docker compose logs -f notification-worker`, register another account in a second browser tab, and look for an `[ASYNC NOTIFICATION]` line.
+9. Check scaling: `docker compose ps` lists two backend replicas.
+
+---
+
+## 8. Architecture
+
+| Compose service | Role |
+|---|---|
+| `frontend` | Nginx reverse proxy, published on port 3000 |
+| `backend` (x2) | Express + Handlebars web application |
+| `mongodb` | Accounts, orders and sessions |
+| `search-service` | Search API in front of Elasticsearch. Indexes `data/products.json` at startup |
 | `elasticsearch` | Full-text product index |
-| `event-service` | Receives application events and publishes them to RabbitMQ |
-| `rabbitmq` | Asynchronous message broker with a persistent data volume |
-| `notification-worker` | Consumes queued events independently from web requests and logs them |
+| `event-service` | Receives application events over HTTP and publishes them to RabbitMQ |
+| `rabbitmq` | Message broker with a persistent volume |
+| `notification-worker` | Consumes queued events independently of web requests and logs them |
 
-The Express application uses MongoDB-backed sessions rather than process-local session state. Nginx resolves the backend service through Docker DNS so backend replicas can receive requests. The Compose file configures two backend replicas by default. To request a different number of replicas, use:
+The product catalogue itself is read from `data/products.json`. MongoDB holds accounts, sessions and orders.
 
-```bash
-docker compose up -d --scale backend=3
+**Project layout**
+
+```
+index.js              app setup, sessions, Google strategy, homepage, admin orders
+routers/              AccountRouter, ShopRouter, ProductRouter
+controllers/          Account, Shop (cart / checkout / orders), Product
+services/             cartService, catalogService
+models/               Account, Order, Product, SocialIdentity
+views/                Handlebars templates
+public/               CSS, client-side search script, images
+deploy/               nginx.conf, search-service, event-service, notification-worker
+data/products.json    product dataset
 ```
 
-The account-registration event path is decoupled from the web request: the backend publishes a `customer.registered` event to the event service, the event service queues it, and the notification worker consumes and logs it. The worker is a demonstration adapter; it does not currently deliver email notifications.
+### Running without Docker (optional)
 
-## 9. Search and product catalogue notes
+Needs Node.js 22 and a local MongoDB. Create a `.env` with `MONGO_URI=mongodb://127.0.0.1:27017/computershop` and a `SESSION_SECRET`, then run `npm install` and `npm start`, and open http://localhost:3000. Elasticsearch search, RabbitMQ events and Nginx are not available in this mode. The catalogue still works through its built-in server-side filtering, but live search shows an "unavailable" message. Docker is the recommended way to evaluate.
 
-The product page sends search requests through Nginx at `/api/search`. Nginx forwards those requests to the search microservice. The service indexes `data/products.json` in Elasticsearch when it starts and supports relevance-based matching across product name, brand, category, description and tags. The product page also provides catalogue filters, sorting and pagination.
+---
 
-When the product dataset is changed, recreate/rebuild the search service so it can re-index the data. For example:
+## 9. Configuration reference
 
-```bash
-docker compose up -d --build --force-recreate search-service
-```
+| Variable | Purpose | Default |
+|---|---|---|
+| `APP_PORT` | Host port for the website | `3000` |
+| `APP_URL` | Base URL used in emailed links | `http://localhost:3000` |
+| `SESSION_SECRET` | Signs session cookies. Set your own long random value | built-in placeholder |
+| `ADMIN_EMAIL` | Email that becomes administrator when its password is set from an emailed link | `admin@example.com` |
+| `COOKIE_SECURE` | `true` only behind HTTPS | `false` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Outgoing email | empty / `587` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL` | Google sign-in | empty |
+| `RABBITMQ_USER`, `RABBITMQ_PASSWORD` | Credentials shared by RabbitMQ and the event services | `shop` / `shop-dev-password` |
 
-The project currently has no reliable product creation timestamps or sales records. Therefore, “New Products” and “Best Sellers” on the homepage are demonstration selections derived from the available dataset, not actual time-based or sales-based reports.
+If you change `APP_PORT`, also change `APP_URL` and `GOOGLE_CALLBACK_URL` to match. This setup is for local demonstration only. It is not hardened for the public internet.
 
-## 10. CI/CD
+---
 
-The workflow at `.github/workflows/ci.yml` runs on pushes and pull requests targeting `main` or `master`. It installs dependencies, checks JavaScript syntax and builds the backend Docker image. The workflow runs on GitHub after the project is pushed to a repository with GitHub Actions enabled. A successful local check does not imply that a remote GitHub Actions run has already completed; the workflow result can be reviewed in the repository's **Actions** tab.
+## 10. Notes and known limitations
 
-## 11. Known limitations
+- **No real payment processing.** The payment method (cash on delivery or bank transfer) is recorded on the order only.
+- **Order status stays `pending`.** There is no screen to change an order's status, and the administrator area only lists orders. Product stock is not reduced when an order is placed.
+- **Email is optional.** Password links are only delivered when SMTP is configured. Without it, use the steps in Section 5.
+- **The notification worker only logs events.** It does not send customer emails. `customer.registered` is the only event type published.
+- **Changing the product data.** The search index is created once and kept in the `elasticsearch-data` volume. After editing `data/products.json`, delete the index and restart the search service so it re-indexes:
 
-- Shopping cart, checkout, payment processing, order creation and customer order history are not implemented.
-- The administrator order list queries real `Order` documents, but no orders are generated by the current application flow.
-- The notification worker consumes and logs events; it does not send customer email notifications.
-- Password setup/reset email and Google sign-in require valid SMTP/OAuth credentials and cannot be used until those credentials are configured.
-- Homepage “New Products” and “Best Sellers” are demonstration selections because the dataset does not contain reliable creation timestamps or sales history.
-- Product prices in the supplied dataset are USD.
-- The Docker Compose setup is intended for local assessment and demonstration, not production internet deployment.
+  ```bash
+  docker compose exec elasticsearch curl -X DELETE http://localhost:9200/techhaven-products-v2
+  docker compose up -d --build --force-recreate search-service
+  ```
+
+- **Live search results do not include stock.** An out-of-stock product can show an enabled "Add to cart" button in live search results. The server still refuses to add it and shows a message.
+- **"New Products" and "Best Sellers"** on the homepage are demonstration selections. The dataset has no creation dates or sales history, so they are based on product ID and review count.
+- **Product REST endpoints** under `/products/api` use a separate MongoDB `Product` collection that the shop pages do not use. They are not protected by login and should not be exposed publicly.

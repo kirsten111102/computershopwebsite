@@ -1,13 +1,17 @@
-<div id="login-form" class="form-container">
-    <h1>Log In</h1>
-    <form action="/login" method="POST">
-        <label for="username">Username:</label>
-        <input type="text" id="username" name="username" required>
-        <br>
-        <label for="password">Password:</label>
-        <input type="password" id="password" name="password" required>
-        <br>
-        <button type="submit">Log In</button>
-        <button type="button" onclick="window.location.href='/register'">Register</button>
-    </form>
+<div class="form-container"><a class="auth-brand" href="/">TECH<span>HAVEN</span></a>
+  <h1>Welcome back</h1>
+  <p class="form-intro">Log in to manage your account and orders.</p>
+  {{#if error}}<div class="form-alert">{{error}}</div>{{/if}}
+  {{#if socialError}}<div class="form-alert">Social sign-in failed. Make sure the provider email is available and try
+    again.</div>{{/if}}
+  <form action="/login" method="POST"><input type="hidden" name="returnTo" value="{{returnTo}}"><label for="email">Email
+      address</label><input type="email" id="email" name="email" value="{{values.email}}" autocomplete="email"
+      required><label for="password">Password</label><input type="password" id="password" name="password"
+      autocomplete="current-password" required>
+    <div class="form-between"><a href="/forgot-password">Forgot password?</a></div><button class="auth-submit"
+      type="submit">Log in</button>
+  </form>
+  <div class="auth-divider"><span>or continue with</span></div>
+  <div class="social-buttons"><a href="/auth/google">Google</a><a href="/auth/facebook">Facebook</a></div>
+  <p class="form-bottom">New to TechHaven? <a href="/register">Create an account</a></p>
 </div>

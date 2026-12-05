@@ -1,0 +1,88 @@
+<div class="account-page main_content">
+  <div class="account-heading">
+    <div><span class="eyebrow">YOUR ACCOUNT</span>
+      <h1>Profile & addresses</h1>
+      <p>Manage your personal information, password and delivery addresses.</p>
+    </div>
+    <span class="account-role">{{account.role}}</span>
+  </div>
+
+  {{#if updated}}<p class="success-message">Profile updated successfully.</p>{{/if}}
+  {{#if addressAdded}}<p class="success-message">Delivery address added.</p>{{/if}}
+  {{#if addressUpdated}}<p class="success-message">Delivery address updated.</p>{{/if}}
+  {{#if addressDeleted}}<p class="success-message">Delivery address deleted.</p>{{/if}}
+  {{#if passwordChanged}}<p class="success-message">Password changed successfully.</p>{{/if}}
+  {{#if error}}<p class="error-message">{{error}}</p>{{/if}}
+
+  <section class="account-panel">
+    <h2>Personal information</h2>
+    <form action="/profile" method="POST" class="account-form">
+      <label for="fullName">Full name</label><input id="fullName" name="fullName" value="{{account.fullName}}"
+        autocomplete="name" required>
+      <label for="email">Email address</label><input id="email" type="email" name="email" value="{{account.email}}"
+        autocomplete="email" required>
+      <button class="primary-button" type="submit">Save profile</button>
+    </form>
+  </section>
+
+  <section class="account-panel">
+    <h2>Delivery addresses</h2>
+    {{#each account.addresses}}
+    <article class="address-card">
+      <div class="address-details">
+        <strong>{{this.label}}</strong>{{#if this.isDefault}} <span class="default-pill">Default</span>{{/if}}
+        <p>{{this.recipientName}} · {{this.phone}}</p>
+        <p>{{this.street}}{{#if this.ward}}, {{this.ward}}{{/if}}{{#if this.district}}, {{this.district}}{{/if}},
+          {{this.city}}, {{this.country}}</p>
+      </div>
+      <div class="address-actions">
+        <a href="/profile/addresses/{{this._id}}/edit">Edit</a>
+        {{#unless this.isDefault}}<form action="/profile/addresses/{{this._id}}/default" method="POST"><button
+            type="submit">Set default</button></form>{{/unless}}
+        <form action="/profile/addresses/{{this._id}}/delete" method="POST"
+          onsubmit="return confirm('Delete this address?')"><button class="danger-link" type="submit">Delete</button>
+        </form>
+      </div>
+    </article>
+    {{else}}<p class="muted">No delivery addresses saved yet.</p>{{/each}}
+  </section>
+
+  <section class="account-panel">
+    <h2>Add a delivery address</h2>
+    <form action="/profile/addresses" method="POST" class="account-form">
+      <div class="form-row">
+        <div><label for="label">Address label</label><input id="label" name="label" placeholder="Home, Office..."></div>
+        <div><label for="recipientName">Recipient name</label><input id="recipientName" name="recipientName" required>
+        </div>
+      </div>
+      <label for="phone">Phone</label><input id="phone" name="phone" type="tel">
+      <label for="street">Street address</label><input id="street" name="street" required>
+      <div class="form-row">
+        <div><label for="ward">Ward</label><input id="ward" name="ward"></div>
+        <div><label for="district">District</label><input id="district" name="district"></div>
+      </div>
+      <div class="form-row">
+        <div><label for="city">City / Province</label><input id="city" name="city" required></div>
+        <div><label for="country">Country</label><input id="country" name="country" value="Vietnam"></div>
+      </div>
+      <label class="checkbox-label"><input type="checkbox" name="isDefault"> Set as default address</label>
+      <button class="primary-button" type="submit">Add address</button>
+    </form>
+  </section>
+
+  <section class="account-panel">
+    <h2>Change password</h2>
+    <p class="muted">Enter your current password to choose a new one. Use password recovery if you cannot sign in with
+      your current password.</p>
+    <form action="/profile/change-password" method="POST" class="account-form">
+      <label for="currentPassword">Current password</label><input id="currentPassword" name="currentPassword"
+        type="password" autocomplete="current-password" required>
+      <label for="newPassword">New password</label><input id="newPassword" name="newPassword" type="password"
+        minlength="8" autocomplete="new-password" required>
+      <label for="confirmPassword">Confirm new password</label><input id="confirmPassword" name="confirmPassword"
+        type="password" minlength="8" autocomplete="new-password" required>
+      <button class="primary-button" type="submit">Change password</button>
+    </form>
+    <p class="muted password-help">Forgot your current password? <a href="/forgot-password">Reset it by email</a>.</p>
+  </section>
+</div>

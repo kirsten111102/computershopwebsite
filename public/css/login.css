@@ -1,28 +1,210 @@
 * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+    box-sizing: border-box
 }
 
 body {
     min-height: 100vh;
+    margin: 0;
+    padding: 48px 16px;
+    background: linear-gradient(135deg, #eaf0ff, #f6f8fc 55%, #e8edf7);
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    color: #172033;
     display: flex;
-    justify-content: center;
     align-items: center;
-    padding: 16px;
-    background-image: url('/image/background_index.gif');
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-position: center center;
-    background-attachment: fixed;
+    justify-content: center
+}
+
+.auth-home {
+    position: fixed;
+    top: 24px;
+    left: 28px;
+    text-decoration: none;
+    color: #526078;
+    font-size: 14px;
+    font-weight: 600
 }
 
 .form-container {
     width: 100%;
-    max-width: 400px;
-    margin: auto;
-    padding: 20px;
-    background-color: rgba(255, 255, 255, 0.9);
+    max-width: 470px;
+    padding: 36px;
+    background: white;
+    border: 1px solid #e6eaf1;
+    border-radius: 18px;
+    box-shadow: 0 18px 55px rgba(26, 43, 82, .10)
+}
+
+.auth-brand {
+    display: inline-block;
+    margin-bottom: 26px;
+    text-decoration: none;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: .08em;
+    color: #172033
+}
+
+.auth-brand span {
+    color: #3157d5
+}
+
+.form-container h1 {
+    font-size: 28px;
+    letter-spacing: -.04em;
+    margin-bottom: 8px
+}
+
+.form-intro {
+    color: #738096;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 24px
+}
+
+.form-container form {
+    display: flex;
+    flex-direction: column;
+    gap: 9px
+}
+
+.form-container label {
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 7px
+}
+
+.form-container input:not([type=checkbox]) {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid #dce2ec;
     border-radius: 8px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    font: inherit;
+    font-size: 14px;
+    outline: none
+}
+
+.form-container input:focus {
+    border-color: #3157d5;
+    box-shadow: 0 0 0 3px rgba(49, 87, 213, .1)
+}
+
+.auth-submit {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 13px 16px;
+    background: #3157d5;
+    border: 0;
+    border-radius: 9px;
+    color: white;
+    text-align: center;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer
+}
+
+.auth-submit:hover {
+    background: #2344b4
+}
+
+.form-between {
+    text-align: right;
+    margin: 2px 0 4px
+}
+
+.form-between a,
+.form-bottom a {
+    color: #3157d5;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700
+}
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 22px 0;
+    color: #929bad;
+    font-size: 12px
+}
+
+.auth-divider:before,
+.auth-divider:after {
+    content: "";
+    height: 1px;
+    background: #e8ebf1;
+    flex: 1
+}
+
+.social-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px
+}
+
+.social-buttons a {
+    padding: 11px;
+    text-align: center;
+    text-decoration: none;
+    border: 1px solid #dce2ec;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700
+}
+
+.social-buttons a:hover {
+    background: #f6f8fc
+}
+
+.form-bottom {
+    text-align: center;
+    margin-top: 22px;
+    color: #7a8496;
+    font-size: 13px
+}
+
+.form-alert {
+    background: #fff0f0;
+    color: #b42318;
+    padding: 11px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin: 12px 0
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px
+}
+
+.form-row>div {
+    min-width: 0
+}
+
+.auth-link-button {
+    box-sizing: border-box
+}
+
+.form-container .checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px
+}
+
+@media(max-width:520px) {
+    .form-container {
+        padding: 25px 20px
+    }
+
+    .form-row {
+        grid-template-columns: 1fr
+    }
+
+    .auth-home {
+        top: 14px;
+        left: 16px
+    }
 }
